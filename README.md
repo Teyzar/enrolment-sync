@@ -23,27 +23,31 @@ The API and CLI read the database from the environment. An empty password is kep
 
 Compose uses the same names for the Postgres role and database. `DB_PUBLISH_PORT` is the host port for Postgres (default `5432`). `API_PUBLISH_PORT` is the host port for the API (default `8080`). `WEB_PUBLISH_PORT` is the host port for the UI (default `5173`).
 
-Inside Compose, the API uses `DB_HOST=db` and `DB_PORT=5432`. On the host, point `DB_PORT` at whatever `DB_PUBLISH_PORT` you chose. This checkout publishes Postgres on `5433` because `5432` was already in use:
+Inside Compose, the API uses `DB_HOST=db` and `DB_PORT=5432`. Commands run on the host, including the CLI and PHPUnit, use `DB_PORT`. That value must be the same number as `DB_PUBLISH_PORT`.
+
+## Setup
+
+From the repository root, install the PHP dependencies first. `vendor/` is not in the repository, and the API container reads it from the host:
 
 ```bash
-DB_PUBLISH_PORT=5433 docker compose up
-```
-
-## Docker
-
-From the repository root:
-
-```bash
+composer install
 docker compose up
 ```
 
-That starts PostgreSQL 16, the PHP 8.4 API, and the Node 22 UI. The UI container installs the locked npm dependencies and runs the Vite dev server. Open http://127.0.0.1:5173. The browser calls relative `/imports` paths. Vite proxies them to the API, so the page does not embed an API hostname.
+That starts PostgreSQL 16, the PHP 8.4 API, and the Node 22 UI. The UI container installs the locked npm dependencies and runs the Vite dev server. Open http://127.0.0.1:5173. The first request creates the tables. The browser calls relative `/imports` paths. Vite proxies them to the API, so the page does not embed an API hostname.
 
 The API image sets `memory_limit=128M`. Upload limits in that image are 64 MB.
 
+If port `5432` is already taken, publish Postgres on another port and use that same port for host commands:
+
+```bash
+DB_PUBLISH_PORT=5433 docker compose up
+DB_PORT=5433 php bin/sync create-schema
+```
+
 ## Web UI
 
-1. Choose a CSV and choose **Upload and preview**.
+1. Choose a CSV, such as `sample/enrolments_sample.csv`, and choose **Upload and preview**.
 2. Filter by action and reason, then choose **Show rows**. Each request asks for one page of 20 rows. **Next page** follows `next_after`. **Previous page** goes back one cursor. The page does not keep the whole file.
 3. Choose **Apply import** to write that preview session.
 4. The table switches to the applied result, using the same filters and pagination.
@@ -53,13 +57,15 @@ Uploading, loading, an empty page, a successful apply, and an API error each hav
 
 ## CLI
 
+The CLI uses the host database port. With the default Compose publish port, the commands below need no extra environment. If Postgres was published on another port, prefix them with `DB_PORT` set to that port.
+
 Create the tables:
 
 ```bash
 php bin/sync create-schema
 ```
 
-The command is silent and can be run again.
+The command is silent and can be run again. The API also creates the tables on its first request, so the UI does not need this command first.
 
 Preview a file without writing enrolments, sessions, or staged rows:
 
@@ -110,11 +116,13 @@ Errors are `{"error":"..."}`. Invalid input is `400`, an unknown session is `404
 
 ## Tests
 
-PHP tests use a database whose name ends in `_test`. They refuse to reset any other database. With Compose published on port `5433`:
+PHP tests use a database whose name ends in `_test`. They refuse to reset any other database. With Compose published on the default port `5432`:
 
 ```bash
-DB_HOST=127.0.0.1 DB_PORT=5433 DB_NAME=sync_test DB_USER=sync DB_PASSWORD=sync vendor/bin/phpunit --configuration phpunit.xml.dist
+DB_HOST=127.0.0.1 DB_PORT=5432 DB_NAME=sync_test DB_USER=sync DB_PASSWORD=sync vendor/bin/phpunit --configuration phpunit.xml.dist
 ```
+
+If Compose was started with another `DB_PUBLISH_PORT`, set `DB_PORT` to that number instead.
 
 UI tests do not need a database:
 

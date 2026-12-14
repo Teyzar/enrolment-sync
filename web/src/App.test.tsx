@@ -66,12 +66,15 @@ describe('enrolment sync ui', () => {
 
         expect(screen.getByRole('button', { name: 'Upload and preview' })).toBeEnabled()
         const file = new File(['email,first_name\n'], 'enrolments.csv', { type: 'text/csv' })
+        expect(screen.getByText('No file selected.')).toBeInTheDocument()
         await user.upload(screen.getByLabelText('Enrolment CSV'), file)
+        expect(screen.getByText('enrolments.csv')).toBeInTheDocument()
         await user.click(screen.getByRole('button', { name: 'Upload and preview' }))
 
-        expect(await screen.findByRole('cell', { name: 'create' })).toBeInTheDocument()
-        expect(screen.getByRole('cell', { name: 'ok' })).toBeInTheDocument()
+        expect(await screen.findByRole('cell', { name: 'Create' })).toBeInTheDocument()
+        expect(screen.getByRole('cell', { name: 'OK' })).toBeInTheDocument()
         expect(screen.getByRole('status')).toHaveTextContent('Preview ready.')
+        expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Preview')
         const uploaded = calls[0]?.body
         expect(uploaded).toBeInstanceOf(FormData)
         const uploadedFile = uploaded instanceof FormData ? uploaded.get('file') : null
@@ -120,17 +123,17 @@ describe('enrolment sync ui', () => {
         expect(await screen.findByRole('cell', { name: '1' })).toBeInTheDocument()
         await user.click(screen.getByRole('button', { name: 'Next page' }))
 
-        expect(await screen.findByRole('cell', { name: 'update' })).toBeInTheDocument()
-        expect(screen.queryByRole('cell', { name: 'create' })).not.toBeInTheDocument()
+        expect(await screen.findByRole('cell', { name: 'Update' })).toBeInTheDocument()
+        expect(screen.queryByRole('cell', { name: 'Create' })).not.toBeInTheDocument()
         await user.click(screen.getByRole('button', { name: 'Previous page' }))
-        expect(await screen.findByRole('cell', { name: 'create' })).toBeInTheDocument()
+        expect(await screen.findByRole('cell', { name: 'Create' })).toBeInTheDocument()
 
         await user.selectOptions(screen.getByLabelText('Action'), 'skip')
         await user.selectOptions(screen.getByLabelText('Reason'), 'invalid_email')
         await user.click(screen.getByRole('button', { name: 'Show rows' }))
 
         expect(await screen.findByText('No rows match these filters.')).toBeInTheDocument()
-        expect(screen.queryByRole('cell', { name: 'create' })).not.toBeInTheDocument()
+        expect(screen.queryByRole('cell', { name: 'Create' })).not.toBeInTheDocument()
         const rowUrls = calls.filter((call) => call.url.includes('/rows?')).map((call) => call.url)
         expect(rowUrls).toEqual([
             `/imports/${SESSION}/rows?after=0&limit=${PAGE_LIMIT}`,
@@ -163,13 +166,14 @@ describe('enrolment sync ui', () => {
         const user = userEvent.setup()
         render(<App />)
         await upload(user)
-        await screen.findByRole('cell', { name: 'create' })
+        await screen.findByRole('cell', { name: 'Create' })
         await user.click(screen.getByRole('button', { name: 'Apply import' }))
 
         expect(await screen.findByRole('heading', { name: 'Applied result' })).toBeInTheDocument()
-        expect(await screen.findByRole('cell', { name: 'stale_source' })).toBeInTheDocument()
-        expect(screen.queryByRole('cell', { name: 'create' })).not.toBeInTheDocument()
+        expect(await screen.findByRole('cell', { name: 'Stale source' })).toBeInTheDocument()
+        expect(screen.queryByRole('cell', { name: 'Create' })).not.toBeInTheDocument()
         expect(screen.getByRole('status')).toHaveTextContent('Import applied.')
+        expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Results')
         expect(screen.getByRole('button', { name: 'Apply import' })).toBeDisabled()
     })
 
@@ -192,7 +196,7 @@ describe('enrolment sync ui', () => {
         const user = userEvent.setup()
         render(<App />)
         await upload(user)
-        await screen.findByRole('cell', { name: 'create' })
+        await screen.findByRole('cell', { name: 'Create' })
         await user.click(screen.getByRole('button', { name: 'Apply import' }))
 
         expect(await screen.findByRole('alert')).toHaveTextContent('Import apply failed and was rolled back.')
@@ -216,7 +220,7 @@ describe('enrolment sync ui', () => {
         expect(link).toHaveAttribute('href', `/imports/${SESSION}/rejects.csv`)
         expect(link).toHaveAttribute('download', 'rejects.csv')
         await waitFor(() => {
-            expect(screen.getByRole('cell', { name: 'role_conflict_in_file' })).toBeInTheDocument()
+            expect(screen.getByRole('cell', { name: 'Role conflict in file' })).toBeInTheDocument()
         })
     })
 })
