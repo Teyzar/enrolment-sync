@@ -1,0 +1,6 @@
+.git
+.phpunit.cache
+var
+vendor
+web/node_modules
+web/dist

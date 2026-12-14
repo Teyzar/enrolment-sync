@@ -1,0 +1,31 @@
+{
+    "name": "enrolment-sync/import",
+    "description": "Shared enrolment import core",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.4",
+        "ext-intl": "*",
+        "ext-mbstring": "*",
+        "ext-pdo_pgsql": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "EnrolmentSync\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "EnrolmentSync\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit --configuration phpunit.xml.dist"
+    }
+}

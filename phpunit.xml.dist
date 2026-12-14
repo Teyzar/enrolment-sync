@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         cacheDirectory=".phpunit.cache"
+         colors="true"
+         failOnDeprecation="true"
+         failOnWarning="true">
+    <php>
+        <env name="DB_HOST" value="127.0.0.1" force="false"/>
+        <env name="DB_PORT" value="5432" force="false"/>
+        <env name="DB_NAME" value="sync_test" force="false"/>
+        <env name="DB_USER" value="sync" force="false"/>
+        <env name="DB_PASSWORD" value="sync" force="false"/>
+    </php>
+    <testsuites>
+        <testsuite name="foundation">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>
