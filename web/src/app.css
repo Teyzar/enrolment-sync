@@ -1,0 +1,141 @@
+:root {
+    color: #1b1b1b;
+    background: #f6f7f9;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    line-height: 1.5;
+}
+
+body {
+    margin: 0;
+}
+
+main {
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 3rem;
+}
+
+h1,
+h2 {
+    line-height: 1.2;
+}
+
+h1 {
+    margin-bottom: 0.25rem;
+}
+
+.lede {
+    margin-top: 0;
+}
+
+form,
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    align-items: end;
+    margin: 1rem 0;
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-weight: 600;
+}
+
+input,
+select,
+button,
+a.button {
+    font: inherit;
+}
+
+input,
+select {
+    min-height: 2.5rem;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid #6b7280;
+    border-radius: 0.25rem;
+    background: #fff;
+}
+
+button,
+a.button {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid #0b3a82;
+    border-radius: 0.25rem;
+    background: #0b3a82;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button.secondary,
+a.button.secondary {
+    background: #fff;
+    color: #0b3a82;
+}
+
+button:disabled {
+    border-color: #9aa3b2;
+    background: #d5d9e2;
+    color: #3f4654;
+    cursor: not-allowed;
+}
+
+:focus-visible {
+    outline: 3px solid #0b5fff;
+    outline-offset: 2px;
+}
+
+.notice,
+.alert,
+.empty {
+    padding: 0.75rem 1rem;
+    border-radius: 0.25rem;
+}
+
+.notice {
+    background: #e5f6ea;
+    border: 1px solid #1f7a3a;
+}
+
+.alert {
+    background: #fde8e8;
+    border: 1px solid #9b1c1c;
+}
+
+.empty {
+    background: #fff;
+    border: 1px solid #c5cad3;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+caption {
+    text-align: left;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid #d8dde6;
+}
+
+th {
+    background: #eef2f7;
+}
+
+.session {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
